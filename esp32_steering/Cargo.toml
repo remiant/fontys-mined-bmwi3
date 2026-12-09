@@ -12,7 +12,7 @@ path = "./src/bin/main.rs"
 esp-hal = { version = "~1.2.2", features = ["esp32"] }
 esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32"] }
 esp-println = { version = "0.18.0", features = ["esp32", "auto"] }
-anyhow = "1.0.105"
+vesc = "0.4.0"
 
 # For fine tuning these settings, please refer to https://doc.rust-lang.org/cargo/reference/profiles.html
 [profile.dev]
