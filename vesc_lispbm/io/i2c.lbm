@@ -1,0 +1,14 @@
+(i2c-start 'rate-400k)
+
+(defun i2c:write (address bytes)
+  (= (i2c-tx-rx address bytes) 1)
+)
+
+(defun i2c:read (address register length)
+  (let ((buffer (array-create length)))
+    (if (= (i2c-tx-rx address (list register) buffer) 1)
+      buffer
+      nil
+    )
+  )
+)
