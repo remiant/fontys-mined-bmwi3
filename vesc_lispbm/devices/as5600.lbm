@@ -1,0 +1,38 @@
+(def as5600:address 0x36)
+(def as5600:register_status 0x0B)
+(def as5600:register_angle 0x0C)
+(def as5600:register_agc 0x1A)
+
+(defun as5600:read_angle ()
+  (let ((rx (i2c:read as5600:address as5600:register_angle 2)))
+    (if rx
+      (bitwise-and (+ (shl (bufget-u8 rx 0) 8) (bufget-u8 rx 1)) 0x0FFF)
+      -1
+    )
+  )
+)
+
+(defun as5600:check_magnet ()
+  (let ((rx (i2c:read as5600:address as5600:register_status 1)))
+    (if rx
+      (let ((stat (bufget-u8 rx 0)))
+        (cond
+          ((= (bitwise-and stat 0x20) 0) 'no-magnet)
+          ((!= (bitwise-and stat 0x10) 0) 'too-weak)
+          ((!= (bitwise-and stat 0x08) 0) 'too-close)
+          (t 'ok)
+        )
+      )
+      'i2c-error
+    )
+  )
+)
+
+(defun as5600:read_agc ()
+  (let ((rx (i2c:read as5600:address as5600:register_agc 1)))
+    (if rx
+      (bufget-u8 rx 0)
+      -1
+    )
+  )
+)

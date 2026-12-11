@@ -1,0 +1,11 @@
+(def tca9548:address 0x70)
+
+(defun tca9548:select_channel (channel)
+  (let ((mask (shl 1 channel)))
+    (i2c:write tca9548:address (list mask))
+  )
+)
+
+(defun tca9548:disable_all ()
+  (i2c:write tca9548:address (list 0x00))
+)

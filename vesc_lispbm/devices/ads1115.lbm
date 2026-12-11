@@ -1,0 +1,32 @@
+(def ads1115:address 0x48)
+(def ads1115:register_conversion 0x00)
+(def ads1115:register_config 0x01)
+
+(defun ads1115:read_channel (channel)
+  (let ((cfg_high (+ 0x83 (shl (+ 4 channel) 4)))
+       (cfg_low 0xE3))
+    
+    (if (i2c:write ads1115:address (list ads1115:register_config cfg_high cfg_low))
+      (progn
+        (sleep 0.002)
+
+        (let ((rx (i2c:read ads1115:address ads1115:register_conversion 2)))
+          (if rx
+            (bufget-i16 rx 0)
+            nil
+          )
+        )
+      )
+      nil
+    )
+  )
+)
+
+(defun ads1115:read_voltage (channel)
+  (let ((raw (ads1115:read_channel channel)))
+    (if raw
+      (* raw 0.000125)
+      nil
+    )
+  )
+)
