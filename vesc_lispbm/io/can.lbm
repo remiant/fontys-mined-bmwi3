@@ -1,0 +1,30 @@
+(event-register-handler (self))
+(event-enable 'event-can-sid)
+
+(defun can:send_frame (id bytes)
+  (can-send-sid id bytes)
+)
+
+(defun can:poll_frames (timeout)
+  (let ((frames nil))
+    (recv-to timeout
+      ((event-can-sid (? id) (? data))
+      (setq frames (cons (cons id data) frames)))
+      (timeout nil)
+    )
+
+    (if frames
+      (let ((more true))
+        (while more
+          (recv-to 0
+            ((event-can-sid (? id) (? data))
+            (setq frames (cons (cons id data) frames)))
+            (timeout (setq more false))
+          )
+        )
+      )
+    )
+
+    (list-to-array (reverse frames))
+  )
+)
